@@ -138,7 +138,4 @@ CropGuard AI uses client-side and server-side data isolation. All user profiles,
 *   Users can only read and write to documents with matching authenticated `userId` credentials (`request.auth.uid == userId`).
 *   External API keys are securely processed server-side in `server.ts` to prevent disclosure in browser inspector portals.
 
----
-
-## 📄 License
-This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for more details.
+--
