@@ -1,0 +1,62 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* Natural Tones Palette */
+  --color-brand-primary: #3D5A40;
+  --color-brand-secondary: #4F772D;
+  --color-brand-accent: #A5B68D;
+  --color-bg-base: #F9F8F4;
+  --color-bg-surface: #FFFFFF;
+  --color-bg-muted: #EBE9E0;
+  --color-border-base: #E8E4D9;
+  --color-border-muted: #D6CEBE;
+  --color-text-main: #2C3327;
+  --color-text-muted: #8A8471;
+  --color-text-dark: #5C584C;
+
+  @keyframes scan-line {
+    0% { top: 0%; transform: scaleX(0.8); opacity: 0; }
+    50% { opacity: 1; transform: scaleX(1); }
+    100% { top: 100%; transform: scaleX(0.8); opacity: 0; }
+  }
+}
+
+@utility animate-scan-line {
+  animation: scan-line 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+body {
+  @apply bg-bg-base text-text-main font-sans overflow-x-hidden;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='%233D5A40' stroke='%23ffffff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 3.5 1 8-1.5 7-7.5 10-9 10Z'/%3E%3Cpath d='M11 20c-1-6 2-10 8-18'/%3E%3C/svg%3E") 0 0, auto;
+}
+
+button, a, select, input, [role="button"] {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='%23A5B68D' stroke='%23ffffff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 3.5 1 8-1.5 7-7.5 10-9 10Z'/%3E%3Cpath d='M11 20c-1-6 2-10 8-18'/%3E%3C/svg%3E") 0 0, pointer;
+}
+
+.markdown-body {
+  @apply text-inherit;
+}
+
+.markdown-body p {
+  @apply mb-4 leading-relaxed;
+}
+
+.markdown-body h1, .markdown-body h2, .markdown-body h3 {
+  @apply font-bold mb-4 mt-6 text-brand-primary;
+}
+
+.markdown-body ul {
+  @apply list-disc pl-6 mb-4 space-y-2;
+}
+
+.markdown-body ol {
+  @apply list-decimal pl-6 mb-4 space-y-2;
+}
+
+.markdown-body strong {
+  @apply font-bold text-brand-secondary;
+}

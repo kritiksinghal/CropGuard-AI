@@ -1,0 +1,97 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 1. Primitive Definition Helpers
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    
+    // 2. Resource Validation Blueprints
+    function isValidUser(data) {
+      return data.userId == request.auth.uid 
+        && data.email is string && data.email.size() <= 256
+        && (data.get('fullName', null) == null || (data.fullName is string && data.fullName.size() <= 128))
+        && (data.get('farmName', null) == null || (data.farmName is string && data.farmName.size() <= 128))
+        && (data.get('primaryCrop', null) == null || (data.primaryCrop is string && data.primaryCrop.size() <= 64))
+        && (data.get('farmArea', null) == null || (data.farmArea is string && data.farmArea.size() <= 64))
+        && (data.get('locationName', null) == null || (data.locationName is string && data.locationName.size() <= 256))
+        && (data.get('location', null) == null || (data.location.lat is number && data.location.lng is number))
+        && (data.get('onboarded', null) == null || data.onboarded is bool)
+        && (data.get('role', null) == null || data.role in ['Farmer', 'Agricultural Extension Officer', 'Admin'])
+        && (data.get('createdAt', null) == null || data.createdAt is string || data.createdAt is timestamp)
+        && (data.get('updatedAt', null) == null || data.updatedAt is string || data.updatedAt is timestamp);
+    }
+
+    function isValidScan(data) {
+      return data.userId == request.auth.uid
+        && data.pestName is string && data.pestName.size() <= 256
+        && data.imageUrl is string && data.imageUrl.size() <= 2048
+        && data.confidenceScore is number && data.confidenceScore >= 0 && data.confidenceScore <= 1
+        && (data.get('severityLevel', null) == null || (data.severityLevel is number && data.severityLevel >= 1 && data.severityLevel <= 5));
+    }
+
+    function isValidTreatment(data) {
+      return data.userId == request.auth.uid
+        && data.actionTaken is string && data.actionTaken.size() <= 512
+        && (data.get('date', null) == null || (data.date is string || data.date is timestamp));
+    }
+
+    function isValidPlant(data) {
+      return data.userId == request.auth.uid
+        && data.name is string && data.name.size() <= 128
+        && data.personalizedPlan is string && data.personalizedPlan.size() <= 10000;
+    }
+
+    // 3. Collection Rules
+    
+    match /plants/{plantId} {
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidPlant(incoming()) && isValidId(plantId);
+      allow update: if isSignedIn() && isOwner(existing().userId) && isValidPlant(incoming());
+      allow delete: if isSignedIn() && isOwner(existing().userId);
+    }
+    
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false; 
+      allow create: if isOwner(userId) && isValidUser(incoming()) && userId is string && userId.size() > 0;
+      allow update: if isOwner(userId) && isValidUser(incoming());
+      allow delete: if isOwner(userId);
+    }
+
+    match /farms/{farmId} {
+      allow read: if isSignedIn() && (resource.data.ownerId == request.auth.uid || request.auth.uid in resource.data.members);
+      allow create: if isSignedIn() && incoming().ownerId == request.auth.uid && isValidId(farmId);
+      allow update: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow delete: if isSignedIn() && existing().ownerId == request.auth.uid;
+
+      match /fields/{fieldId} {
+        allow read, write: if isSignedIn() && get(/databases/$(database)/documents/farms/$(farmId)).data.ownerId == request.auth.uid;
+      }
+    }
+
+    match /scans/{scanId} {
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidScan(incoming()) && isValidId(scanId);
+      allow update: if isSignedIn() && isOwner(existing().userId) && isValidScan(incoming());
+      allow delete: if isSignedIn() && isOwner(existing().userId);
+    }
+
+    match /treatments/{treatmentId} {
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidTreatment(incoming()) && isValidId(treatmentId);
+      allow update: if isSignedIn() && isOwner(existing().userId) && isValidTreatment(incoming());
+      allow delete: if isSignedIn() && isOwner(existing().userId);
+    }
+  }
+}

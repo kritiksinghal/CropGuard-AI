@@ -1,0 +1,114 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User account information and agricultural profile.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "fullName": { "type": "string" },
+        "farmName": { "type": "string" },
+        "primaryCrop": { "type": "string" },
+        "farmArea": { "type": "string", "description": "Size in acres/hec" },
+        "locationName": { "type": "string" },
+        "location": { "type": "object", "properties": { "lat": { "type": "number" }, "lng": { "type": "number" } } },
+        "onboarded": { "type": "boolean" },
+        "role": { "type": "string", "enum": ["Farmer", "Agricultural Extension Officer", "Admin"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email"]
+    },
+    "Farm": {
+      "title": "Farm",
+      "description": "Information about a specific farm or cooperative.",
+      "type": "object",
+      "properties": {
+        "farmId": { "type": "string" },
+        "name": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "location": { "type": "object", "properties": { "lat": { "type": "number" }, "lng": { "type": "number" } } },
+        "members": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["farmId", "name", "ownerId"]
+    },
+    "Field": {
+      "title": "Field Section",
+      "description": "A specific sector or block within a farm.",
+      "type": "object",
+      "properties": {
+        "fieldId": { "type": "string" },
+        "farmId": { "type": "string" },
+        "name": { "type": "string" },
+        "geometry": { "type": "object" },
+        "currentCrop": { "type": "string" },
+        "pestPressureIndex": { "type": "number" }
+      },
+      "required": ["fieldId", "farmId", "name"]
+    },
+    "PestScan": {
+      "title": "Pest Scan Result",
+      "description": "Result of an AI-powered pest or disease scan.",
+      "type": "object",
+      "properties": {
+        "scanId": { "type": "string" },
+        "userId": { "type": "string" },
+        "farmId": { "type": "string" },
+        "fieldId": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "pestName": { "type": "string" },
+        "confidenceScore": { "type": "number" },
+        "severityLevel": { "type": "number", "minimum": 1, "maximum": 5 },
+        "lifeStage": { "type": "string" },
+        "status": { "type": "string", "enum": ["Completed", "Review Required"] },
+        "gps": { "type": "object", "properties": { "lat": { "type": "number" }, "lng": { "type": "number" } } },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["scanId", "userId", "imageUrl", "pestName"]
+    },
+    "Treatment": {
+      "title": "Treatment Log",
+      "description": "Record of intervention actions taken by the farmer.",
+      "type": "object",
+      "properties": {
+        "treatmentId": { "type": "string" },
+        "scanId": { "type": "string" },
+        "userId": { "type": "string" },
+        "actionTaken": { "type": "string" },
+        "substanceUsed": { "type": "string" },
+        "dosage": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "efficacyScore": { "type": "number" },
+        "followUpImageUrl": { "type": "string" }
+      },
+      "required": ["treatmentId", "userId", "actionTaken", "date"]
+    },
+    "Plant": {
+      "title": "Plant Profile",
+      "description": "Personalized care plan and tracking for a specific plant.",
+      "type": "object",
+      "properties": {
+        "plantId": { "type": "string" },
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "age": { "type": "string" },
+        "variety": { "type": "string" },
+        "location": { "type": "string" },
+        "personalizedPlan": { "type": "string" },
+        "followUpChat": { "type": "array", "items": { "type": "object", "properties": { "role": { "type": "string" }, "content": { "type": "string" }, "timestamp": { "type": "string", "format": "date-time" } } } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["plantId", "userId", "name", "personalizedPlan"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": "User", "description": "Global user directory" },
+    "/farms/{farmId}": { "schema": "Farm", "description": "Collection of farms" },
+    "/farms/{farmId}/fields/{fieldId}": { "schema": "Field", "description": "Fields within a farm" },
+    "/scans/{scanId}": { "schema": "PestScan", "description": "Global log of all pest scans" },
+    "/treatments/{treatmentId}": { "schema": "Treatment", "description": "Global log of all treatments" },
+    "/plants/{plantId}": { "schema": "Plant", "description": "Collection of personalized plant care plans" }
+  }
+}

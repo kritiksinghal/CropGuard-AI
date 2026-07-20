@@ -1,0 +1,15 @@
+{
+  "name": "Remix: CropGuard AI",
+  "description": "A precision agriculture platform for early pest detection and organic-first intervention strategies.",
+  "requestFramePermissions": [
+    "camera",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API",
+    "AI-powered pest detection",
+    "Smart IPM recommendation engine",
+    "Field health dashboard",
+    "Compliance reporting"
+  ]
+}
