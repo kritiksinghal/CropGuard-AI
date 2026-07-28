@@ -4,7 +4,6 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4.0-38bdf8?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![Gemini AI](https://img.shields.io/badge/Gemini_API-3.5_Flash_&_3_Flash-purple?logo=google&logoColor=white)](https://ai.google.dev/)
 [![Firebase](https://img.shields.io/badge/Firebase-Auth_&_Firestore-orange?logo=firebase&logoColor=white)](https://firebase.google.com/)
-[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
 **CropGuard AI** is a state-of-the-art, full-stack, precision-agriculture application designed to empower modern farmers with localized ecological forensics, real-time climate monitoring, and automated AI crop diagnostics. Powered by Google's Gemini models and integrated with Firebase, CropGuard AI converts complex biological variables into clear, non-chemical, actionable Integrated Pest Management (IPM) guidelines.
 
